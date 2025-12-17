@@ -1,0 +1,37 @@
+services:
+    server:
+        build:
+            context: docker/server
+        volumes:
+            - ./:/app
+        stdin_open: true
+        tty: true
+        command: ["php", "/app/bin/server.php"]
+        networks:
+            - socket-network
+
+    client:
+        build:
+            context: docker/client
+        volumes:
+            - ./:/app
+        stdin_open: true
+        tty: true
+        depends_on:
+            - server
+        command: ["php", "/app/bin/client.php"]
+        networks:
+            - socket-network
+
+    php-cli:
+        build:
+            context: docker/dev/php-cli
+        volumes:
+            - ./:/app
+
+networks:
+    socket-network:
+        driver: bridge
+
+volumes:
+    socket-volume:
